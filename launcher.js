@@ -10,6 +10,7 @@ const dgram = require('dgram');
 const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const { StringDecoder } = require('string_decoder');
+const zlib = require('zlib');
 
 // exe olarak paketlenince (pkg) yollar exe'nin yanını göstersin
 const ROOT = process.pkg ? path.dirname(process.execPath) : __dirname;
@@ -109,14 +110,50 @@ async function runParallel(tasks, base, span) {
   await Promise.all(Array.from({ length: 8 }, worker));
 }
 
-// Arşiv açma: Windows 10+ ve Termux'ta tar; zip için Linux'ta unzip
-function extract(archive, dest, isZip) {
-  const r = (OS === 'windows' || !isZip)
-    ? spawnSync('tar', ['-xf', archive, '-C', dest])
-    : spawnSync('unzip', ['-o', '-q', archive, '-d', dest]);
-  if (r.error || r.status !== 0) {
-    throw new Error('Arşiv açılamadı: ' + (r.error ? r.error.message : (r.stderr || '').toString() || archive));
+// Zip açma: saf JS (zlib). Wine/Winlator'da tar.exe olmasa da çalışır.
+function unzipPure(archive, dest) {
+  const buf = fs.readFileSync(archive);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
   }
+  if (eocd < 0) throw new Error('Geçersiz zip: ' + path.basename(archive));
+  const count = buf.readUInt16LE(eocd + 10);
+  let p = buf.readUInt32LE(eocd + 16);
+  const root = path.resolve(dest);
+  for (let n = 0; n < count; n++) {
+    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('Zip merkez dizini bozuk');
+    const method = buf.readUInt16LE(p + 10);
+    const csize = buf.readUInt32LE(p + 20);
+    const nameLen = buf.readUInt16LE(p + 28);
+    const extraLen = buf.readUInt16LE(p + 30);
+    const commLen = buf.readUInt16LE(p + 32);
+    const localOff = buf.readUInt32LE(p + 42);
+    const name = buf.toString('utf8', p + 46, p + 46 + nameLen);
+    p += 46 + nameLen + extraLen + commLen;
+
+    const target = path.resolve(root, name);
+    if (target !== root && !target.startsWith(root + path.sep)) continue; // dışarı yazmayı engelle
+    if (name.endsWith('/')) { fs.mkdirSync(target, { recursive: true }); continue; }
+
+    const lnLen = buf.readUInt16LE(localOff + 26);
+    const lxLen = buf.readUInt16LE(localOff + 28);
+    const dataStart = localOff + 30 + lnLen + lxLen;
+    const raw = buf.subarray(dataStart, dataStart + csize);
+    let data;
+    if (method === 0) data = raw;
+    else if (method === 8) data = zlib.inflateRawSync(raw);
+    else throw new Error('Desteklenmeyen zip yöntemi: ' + method);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, data);
+  }
+}
+
+// Arşiv açma: zip -> saf JS; tar.gz -> tar (Linux/Termux)
+function extract(archive, dest, isZip) {
+  if (isZip) return unzipPure(archive, dest);
+  const r = spawnSync('tar', ['-xzf', archive, '-C', dest]);
+  if (r.error || r.status !== 0) throw new Error('Arşiv açılamadı: ' + path.basename(archive));
 }
 
 // ---------- Mojang kuralları ----------
