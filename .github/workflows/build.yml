@@ -13,13 +13,14 @@ jobs:
       - run: cmake -S . -B build -A x64
       - run: cmake --build build --config Release
       - name: Package
+        shell: cmd
         run: |
           mkdir dist
           copy build\Release\mc_launcher.exe dist\
           copy config.json dist\
           xcopy minecraft dist\minecraft /E /I /Y
           if exist ui xcopy ui dist\ui /E /I /Y
-          Compress-Archive -Path dist\* -DestinationPath mc-launcher-windows.zip
+          powershell -Command "Compress-Archive -Path dist\* -DestinationPath mc-launcher-windows.zip"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
