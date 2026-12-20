@@ -1,4 +1,4 @@
-name: Build Windows
+name: Build Windows EXE
 on:
   push:
     branches: [ main ]
@@ -10,24 +10,22 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cmake -S . -B build -A x64
-      - run: cmake --build build --config Release
-      - name: Package
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - name: Node'u exe'ye göm
+        run: npx --yes @yao-pkg/pkg launcher.js --targets node18-win-x64 --output MCLauncher.exe
+      - name: Paketle
         shell: cmd
         run: |
           mkdir dist
-          copy build\Release\mc_launcher.exe dist\
-          copy config.json dist\
-          copy launcher.py dist\
           mkdir dist\minecraft
-          mkdir dist\minecraft\versions
-          mkdir dist\minecraft\libraries
-          mkdir dist\minecraft\assets
-          mkdir dist\minecraft\java
-          if exist ui xcopy ui dist\ui /E /I /Y
-          tar -a -c -f mc-launcher-windows.zip -C dist .
+          copy MCLauncher.exe dist\
+          copy config.json dist\
+          xcopy ui dist\ui /E /I /Y
+          tar -a -c -f MCLauncher-windows.zip -C dist .
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: MC Launcher v${{ github.run_number }}
-          files: mc-launcher-windows.zip
+          files: MCLauncher-windows.zip
