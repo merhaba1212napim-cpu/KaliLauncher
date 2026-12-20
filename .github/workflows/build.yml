@@ -18,6 +18,7 @@ jobs:
           copy build\Release\mc_launcher.exe dist\
           copy config.json dist\
           xcopy minecraft dist\minecraft /E /I /Y
+          if exist ui xcopy ui dist\ui /E /I /Y
           Compress-Archive -Path dist\* -DestinationPath mc-launcher-windows.zip
       - uses: softprops/action-gh-release@v2
         with:
