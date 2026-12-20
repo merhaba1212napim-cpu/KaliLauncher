@@ -14,18 +14,19 @@ jobs:
         with:
           node-version: 18
       - name: Node'u exe'ye göm
-        run: npx --yes @yao-pkg/pkg launcher.js --targets node18-win-x64 --output MCLauncher.exe
+        run: npx --yes @yao-pkg/pkg launcher.js --targets node18-win-x64 --output MCLauncher-v${{ github.run_number }}.exe
       - name: Paketle
         shell: cmd
         run: |
+          set V=${{ github.run_number }}
           mkdir dist
           mkdir dist\minecraft
-          copy MCLauncher.exe dist\
+          copy MCLauncher-v%V%.exe dist\
           copy config.json dist\
           xcopy ui dist\ui /E /I /Y
-          tar -a -c -f MCLauncher-windows.zip -C dist .
+          tar -a -c -f MCLauncher-v%V%-windows.zip -C dist .
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           name: MC Launcher v${{ github.run_number }}
-          files: MCLauncher-windows.zip
+          files: MCLauncher-v${{ github.run_number }}-windows.zip

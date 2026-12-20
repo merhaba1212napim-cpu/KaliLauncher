@@ -666,9 +666,37 @@ loadManifest().catch(() => {});
 say("Hazır. Hesap adını yaz, Ekle'ye bas, sürümü seç ve OYNA'ya tıkla.");
 
 const url = `http://127.0.0.1:${WEB_PORT}`;
-httpServer.listen(WEB_PORT, '127.0.0.1', () => {
-  console.log(`MC Launcher: ${url}   (kapatmak için Ctrl+C)`);
+
+function openBrowser() {
   if (process.platform === 'win32') {
     spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
   }
+}
+// Hata durumunda pencere hemen kapanmasın, kullanıcı mesajı okuyabilsin
+function pauseAndExit(code) {
+  console.log('\nKapatmak için Enter tuşuna bas...');
+  process.stdin.resume();
+  process.stdin.once('data', () => process.exit(code));
+}
+
+process.on('uncaughtException', (e) => {
+  console.log('BEKLENMEYEN HATA: ' + (e.stack || e.message));
+  pauseAndExit(1);
+});
+
+httpServer.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    console.log(`Launcher zaten açık: ${url}`);
+    openBrowser();
+    return pauseAndExit(0);
+  }
+  console.log('HATA: ' + e.message);
+  pauseAndExit(1);
+});
+
+console.log(`Klasör: ${ROOT}`);
+httpServer.listen(WEB_PORT, '127.0.0.1', () => {
+  console.log(`MC Launcher çalışıyor: ${url}`);
+  console.log('Bu pencere açık kalmalı, launcher bu pencerede çalışır.');
+  openBrowser();
 });

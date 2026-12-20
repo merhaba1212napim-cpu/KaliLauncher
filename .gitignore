@@ -1,8 +1,10 @@
-__pycache__/
-build/
+node_modules/
 dist/
+build/
+__pycache__/
+settings.json
 minecraft/versions/*/
 minecraft/libraries/
 minecraft/assets/
 minecraft/java/
-settings.json
+servers/
