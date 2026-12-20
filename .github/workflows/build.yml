@@ -18,6 +18,7 @@ jobs:
           mkdir dist
           copy build\Release\mc_launcher.exe dist\
           copy config.json dist\
+          copy launcher.py dist\
           mkdir dist\minecraft
           mkdir dist\minecraft\versions
           mkdir dist\minecraft\libraries

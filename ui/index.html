@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Launcher</title>
+<style>
+:root{
+  --glass:rgba(255,255,255,.14); --glass-hi:rgba(255,255,255,.28); --edge:rgba(255,255,255,.45);
+  --accent:#5fd35f; --accent2:#2bb3ff; --text:#f4f8ff; --muted:#b8c7dd;
+  --shadow:0 20px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;font-family:"Segoe UI",system-ui,sans-serif;color:var(--text)}
+body{
+  min-height:100vh;padding:16px;
+  background:
+    radial-gradient(1200px 600px at 20% -10%,#7fd3ff 0%,transparent 60%),
+    radial-gradient(900px 600px at 110% 110%,#4fbf4f 0%,transparent 55%),
+    linear-gradient(160deg,#1c4e7a 0%,#2a7bb0 45%,#1a3d2a 100%);
+  background-attachment:fixed;
+}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:0}
+.glass{
+  background:linear-gradient(180deg,var(--glass-hi),var(--glass));
+  border:1px solid var(--edge);border-radius:14px;
+  backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.title{font-size:22px;font-weight:700;padding:4px 6px;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.title span{color:var(--accent)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.panel{padding:18px;transition:transform .2s ease-out;will-change:transform}
+.panel h3{font-size:17px;margin-bottom:12px;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.row{display:grid;grid-template-columns:82px 1fr auto auto;gap:8px;align-items:center;margin:8px 0}
+.k{color:var(--muted);font-size:14px}
+input[type=text],input[type=number],select{
+  background:rgba(0,0,0,.25);color:var(--text);border:1px solid var(--edge);border-radius:9px;
+  padding:9px 10px;font-size:14px;outline:none;width:100%;min-width:0;
+}
+input:focus,select:focus{box-shadow:0 0 0 2px rgba(43,179,255,.45)}
+select option{color:#111}
+.btn{
+  color:#fff;font-size:14px;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer;
+  background:rgba(255,255,255,.18);border:1px solid var(--edge);white-space:nowrap;
+  transition:transform .15s,filter .2s;
+}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.15)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.play{
+  width:100%;margin-top:14px;padding:16px;font-size:20px;border:0;
+  background:linear-gradient(180deg,#7ff07f,#2f9e2f);
+  box-shadow:0 8px 22px rgba(47,158,47,.55),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.radios{display:flex;flex-direction:column;gap:9px;margin:10px 0}
+.radios label{display:flex;align-items:center;gap:8px;font-size:14px}
+.radios input[type=text]{flex:1}
+.info{font-size:13px;color:var(--muted);margin:6px 0;line-height:1.5}
+.netinfo{font-size:13px;line-height:1.6;margin-bottom:10px;white-space:pre-line}
+.peers{background:rgba(0,0,0,.25);border:1px solid var(--edge);border-radius:9px;height:120px;overflow:auto;padding:6px;font-size:13px;font-family:Consolas,monospace}
+.peers div{padding:3px 4px;border-radius:5px}
+.peers div:hover{background:rgba(255,255,255,.1)}
+.bar{height:12px;border-radius:10px;background:rgba(0,0,0,.3);overflow:hidden;border:1px solid var(--edge);margin:4px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 14px var(--accent2);transition:width .4s}
+.bar>i::after{content:"";display:block;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);background-size:200% 100%;animation:shine 1.6s linear infinite}
+@keyframes shine{from{background-position:200% 0}to{background-position:-200% 0}}
+.status{font-size:13px;color:var(--muted)}
+.console{font-family:Consolas,monospace;font-size:12.5px;padding:12px;height:230px;overflow:auto;white-space:pre-wrap;line-height:1.5;background:rgba(0,0,0,.4);border-radius:10px;margin-top:10px}
+.toast{position:fixed;right:20px;bottom:20px;padding:12px 18px;opacity:0;transform:translateY(16px) scale(.96);transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+  <div class="title">MC<span>Launcher</span></div>
+
+  <div class="cols">
+    <!-- SOL: Oyun -->
+    <section class="glass panel" data-tilt>
+      <h3>🎮 Oyun</h3>
+      <div class="row">
+        <label class="k">Hesap</label>
+        <input type="text" id="acc" list="accs" maxlength="16" placeholder="Kullanıcı adı">
+        <button class="btn" id="accAdd">Ekle</button>
+        <button class="btn" id="accDel">Sil</button>
+      </div>
+      <datalist id="accs"></datalist>
+
+      <div class="row">
+        <label class="k">Sürüm</label>
+        <input type="text" id="ver" list="vers" placeholder="örn 1.20.1">
+        <button class="btn" id="install">İndir</button>
+        <button class="btn" id="refresh">Liste</button>
+      </div>
+      <datalist id="vers"></datalist>
+
+      <div class="row">
+        <label class="k">RAM (MB)</label>
+        <input type="number" id="ram" min="512" step="256">
+        <select id="java" style="width:auto">
+          <option>8</option><option>17</option><option selected>21</option><option>25</option>
+        </select>
+        <button class="btn" id="javaInst">Java indir</button>
+      </div>
+      <div class="info" id="javaInfo">Kurulu Java: -</div>
+
+      <div class="info">Bağlantı</div>
+      <div class="radios">
+        <label><input type="radio" name="mode" value="solo" checked> Tek başıma</label>
+        <label><input type="radio" name="mode" value="net"> Ağdaki sunucuya otomatik katıl</label>
+        <label><input type="radio" name="mode" value="ip"> IP:
+          <input type="text" id="ip" placeholder="192.168.1.20:25565"></label>
+      </div>
+
+      <button class="btn play" id="play">OYNA</button>
+    </section>
+
+    <!-- SAĞ: Ağ ve sunucu -->
+    <section class="glass panel" data-tilt>
+      <h3>🌐 Ağ ve sunucu</h3>
+      <div class="netinfo" id="netinfo">-</div>
+      <div class="peers" id="peers"></div>
+
+      <div class="row">
+        <label class="k">Sunucu sürümü</label>
+        <input type="text" id="srvver" placeholder="örn 1.21.1">
+        <button class="btn" id="srvStart">Başlat</button>
+        <button class="btn" id="srvStop">Durdur</button>
+      </div>
+
+      <label class="radios" style="flex-direction:row;align-items:center">
+        <input type="checkbox" id="auto"> Sunucu düşerse otomatik devral
+      </label>
+
+      <div class="info">
+        Broadcast engelliyse "IP" seçeneğiyle bağlan. Windows'ta güvenlik duvarı izni için
+        yönetici PowerShell'de: netsh advfirewall firewall add rule name="MC Sunucu" dir=in
+        action=allow protocol=TCP localport=25565
+      </div>
+    </section>
+  </div>
+
+  <!-- ALT: ilerleme ve konsol -->
+  <section class="glass" style="padding:16px">
+    <div class="bar"><i id="prog"></i></div>
+    <div class="status" id="status">Hazır</div>
+    <div class="console" id="console"></div>
+  </section>
+</div>
+
+<div class="toast glass" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+/* ---------- Python API ---------- */
+async function act(body){
+  const r = await fetch('/api/do', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  return r.json();
+}
+let tt;
+function toast(m){
+  const t = $('toast'); t.textContent = m; t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600);
+}
+async function run(body){
+  const r = await act(body);
+  if (r.msg) toast(r.msg);
+  return r;
+}
+
+/* ---------- Durum yoklama (700 ms) ---------- */
+let inited = false, lastAccs = '', lastVers = '', lastPeers = '', lastLog = '';
+function fillList(id, items, last){
+  const sig = items.join('|');
+  if (sig === last) return last;
+  $(id).innerHTML = items.map(x => `<option value="${esc(x)}">`).join('');
+  return sig;
+}
+async function poll(){
+  let s;
+  try { s = await (await fetch('/api/state')).json(); } catch(e) { return; }
+  const st = s.settings;
+  if (!inited){
+    inited = true;
+    $('acc').value = st.accounts[st.selected] || '';
+    $('ver').value = st.last_version || '';
+    $('ram').value = st.ram;
+    $('ip').value = st.manual_server || '';
+    $('srvver').value = st.auto_ver || st.last_version || '';
+    $('auto').checked = !!st.auto_on;
+  }
+  lastAccs = fillList('accs', st.accounts, lastAccs);
+  lastVers = fillList('vers', [...s.installed, ...s.available], lastVers);
+  $('javaInfo').textContent = 'Kurulu Java: ' + (s.javas.length ? s.javas.join(', ') : 'yok');
+
+  const n = s.net;
+  $('netinfo').textContent =
+    `Bu PC: ${n.ip}   puan ${n.score}\n` +
+    `Önerilen sunucu PC: ${n.leader}${n.leader === n.ip ? ' (bu PC)' : ''}   |   ` +
+    `Sunucu: ${n.server_on ? 'çalışıyor ' + n.server_addr : 'kapalı'}`;
+
+  const psig = JSON.stringify(s.peers);
+  if (psig !== lastPeers){
+    lastPeers = psig;
+    $('peers').innerHTML = s.peers.length
+      ? s.peers.map(p => `<div>${esc(p.ip)}  ${esc(p.name)}  puan ${p.score}${p.mode==='host' ? '  [SUNUCU ' + esc(p.addr) + ']' : ''}</div>`).join('')
+      : '<div>(başka launcher bulunamadı)</div>';
+  }
+
+  const lsig = s.log.join('\n');
+  if (lsig !== lastLog){
+    lastLog = lsig;
+    const c = $('console'); c.textContent = s.log.join('\n'); c.scrollTop = c.scrollHeight;
+  }
+
+  $('prog').style.width = s.pct + '%';
+  $('status').textContent = s.msg;
+  ['play','install','refresh','javaInst','srvStart'].forEach(i => $(i).disabled = s.busy);
+  document.title = s.busy ? 'MC Launcher - çalışıyor...' : 'MC Launcher';
+}
+setInterval(poll, 700);
+poll();
+
+/* ---------- Düğmeler ---------- */
+$('accAdd').onclick = () => run({do:'acc_add', name: $('acc').value.trim()});
+$('accDel').onclick = () => run({do:'acc_del', name: $('acc').value.trim()});
+$('install').onclick = () => run({do:'install', ver: $('ver').value.trim()});
+$('refresh').onclick = () => run({do:'refresh'});
+$('javaInst').onclick = () => run({do:'java_install', major: +$('java').value});
+$('play').onclick = () => {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  run({do:'play', acc: $('acc').value.trim(), ver: $('ver').value.trim(),
+       ram: +$('ram').value, mode, ip: $('ip').value.trim()});
+};
+$('srvStart').onclick = async () => {
+  const ver = $('srvver').value.trim();
+  let r = await act({do:'srv_start', ver});
+  if (r.need_eula){
+    if (!confirm('Mojang EULA (aka.ms/MinecraftEULA) kabul edilsin mi?')) return;
+    r = await act({do:'srv_start', ver, eula:true});
+  }
+  if (r.msg) toast(r.msg);
+};
+$('srvStop').onclick = () => run({do:'srv_stop'});
+$('auto').onchange = async () => {
+  const r = await run({do:'auto', on: $('auto').checked, ver: $('srvver').value.trim()});
+  if (!r.ok) $('auto').checked = false;
+};
+
+/* ---------- 3D eğilme (hafif) ---------- */
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('[data-tilt]').forEach(c => {
+    const r = c.getBoundingClientRect();
+    const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    if (!inside){ c.style.transform = ''; return; }
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    c.style.transform = `perspective(1200px) rotateX(${(0.5 - y) * 4}deg) rotateY(${(x - 0.5) * 4}deg)`;
+  });
+});
+
+/* ---------- Parçacıklar ---------- */
+const cv = $('fx'), cx = cv.getContext('2d');
+let W, H, pts = [];
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+for (let i = 0; i < 70; i++) pts.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2+.5, s:Math.random()*.5+.15, a:Math.random()*Math.PI*2});
+(function frame(){
+  cx.clearRect(0, 0, W, H);
+  for (const p of pts){
+    p.a += .01; p.y -= p.s; p.x += Math.sin(p.a) * .4;
+    if (p.y < -5){ p.y = H + 5; p.x = Math.random() * W; }
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    cx.fillStyle = 'rgba(180,255,180,.7)'; cx.shadowBlur = 10; cx.shadowColor = '#7fff7f';
+    cx.fill();
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
