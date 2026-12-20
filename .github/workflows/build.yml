@@ -1,0 +1,26 @@
+name: Build Windows
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -A x64
+      - run: cmake --build build --config Release
+      - name: Package
+        run: |
+          mkdir dist
+          copy build\Release\mc_launcher.exe dist\
+          copy config.json dist\
+          xcopy minecraft dist\minecraft /E /I /Y
+          Compress-Archive -Path dist\* -DestinationPath mc-launcher-windows.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: MC Launcher v${{ github.run_number }}
+          files: mc-launcher-windows.zip
