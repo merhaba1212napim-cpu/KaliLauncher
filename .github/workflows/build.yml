@@ -1,0 +1,26 @@
+name: Build Windows
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pyinstaller --noconfirm --name MCLauncher --noconsole --add-data "ui;ui" --collect-all webview --collect-all minecraft_launcher_lib app.py
+      - name: Package
+        run: |
+          copy config.json dist\MCLauncher\
+          Compress-Archive -Path dist\MCLauncher -DestinationPath MCLauncher-windows.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: py-v${{ github.run_number }}
+          name: MC Launcher (Python/HTML) v${{ github.run_number }}
+          files: MCLauncher-windows.zip

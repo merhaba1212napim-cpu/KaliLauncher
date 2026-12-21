@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="cubes" id="cubes"></div>
+  <div class="grid"></div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo"><span class="logo-cube"></span><b>MC</b> Launcher</div>
+    <nav id="nav">
+      <button data-go="play" class="active"><i>▶</i><span>Oyna</span></button>
+      <button data-go="versions"><i>▦</i><span>Sürümler</span></button>
+      <button data-go="java"><i>☕</i><span>Java</span></button>
+      <button data-go="net"><i>⌁</i><span>Ağ &amp; Sunucu</span></button>
+      <button data-go="settings"><i>⚙</i><span>Ayarlar</span></button>
+      <div class="nav-ind" id="navInd"></div>
+    </nav>
+    <div class="side-foot">
+      <div class="profile" id="profile"><div class="avatar" id="avatar">?</div><div><small>Hesap</small><div id="profName">-</div></div></div>
+      <button class="ghost small" id="logBtn">Günlük</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OYNA -->
+    <section class="page active" id="page-play">
+      <header class="hero">
+        <h1>Hazır mısın<span class="dot">?</span></h1>
+        <p>Hesabını, sürümü ve bağlantıyı seç; gerisini launcher halleder.</p>
+      </header>
+      <div class="card glass play-card">
+        <div class="row">
+          <label class="field"><span>Hesap</span>
+            <select id="selAccount"></select>
+          </label>
+          <label class="field grow"><span>Sürüm</span>
+            <input id="inpVersion" list="versionList" placeholder="örn. 1.21.1" autocomplete="off">
+            <datalist id="versionList"></datalist>
+          </label>
+        </div>
+        <div class="field"><span>Bağlantı</span>
+          <div class="seg" id="seg">
+            <div class="seg-thumb" id="segThumb"></div>
+            <button data-mode="solo" class="on">Tek başıma</button>
+            <button data-mode="net">Ağdaki sunucu</button>
+            <button data-mode="ip">IP ile</button>
+          </div>
+        </div>
+        <div class="slide" id="ipRow"><label class="field"><span>Sunucu IP:port</span><input id="inpIp" placeholder="192.168.1.20:25565"></label></div>
+        <div class="slide" id="netRow"><div class="chip" id="netChip">Ağda sunucu aranıyor…</div></div>
+        <button class="play" id="btnPlay"><span class="shine"></span><span class="play-t">OYNA</span><span class="play-s" id="playSub">Başlatmak için tıkla</span></button>
+        <div class="pbar" id="pbar"><div class="pfill" id="pfill"></div><div class="ptext" id="ptext"></div></div>
+      </div>
+    </section>
+
+    <!-- SÜRÜMLER -->
+    <section class="page" id="page-versions">
+      <header class="hero small"><h1>Sürümler</h1><p>Kurulu olanlar internetsiz açılır. Eksikleri bir kere indirmen yeter.</p></header>
+      <div class="toolbar">
+        <input id="verSearch" placeholder="Ara…">
+        <button class="ghost" id="btnVerRefresh">Listeyi güncelle</button>
+        <span class="chip" id="verOnline"></span>
+      </div>
+      <div class="list glass" id="verList"></div>
+    </section>
+
+    <!-- JAVA -->
+    <section class="page" id="page-java">
+      <header class="hero small"><h1>Java</h1><p>Sürüme göre doğru Java otomatik seçilir. Elle de indirebilirsin.</p></header>
+      <div class="cards" id="javaCards"></div>
+    </section>
+
+    <!-- AĞ -->
+    <section class="page" id="page-net">
+      <header class="hero small"><h1>Ağ &amp; Sunucu</h1><p>Aynı ağdaki launcher'lar birbirini bulur, en güçlü PC sunucu olur.</p></header>
+      <div class="stats">
+        <div class="stat glass"><small>Bu PC</small><b id="stIp">-</b></div>
+        <div class="stat glass"><small>Uygunluk puanı</small><b id="stScore">-</b></div>
+        <div class="stat glass"><small>Önerilen sunucu</small><b id="stLeader">-</b></div>
+        <div class="stat glass"><small>Sunucu</small><b id="stServer">kapalı</b></div>
+      </div>
+      <div class="two">
+        <div class="card glass"><h3>Ağdaki launcher'lar</h3><div id="peers" class="peers"></div></div>
+        <div class="card glass">
+          <h3>Ortak sunucu (Paper)</h3>
+          <div class="row">
+            <label class="field grow"><span>Sürüm</span><input id="inpSrvVer" placeholder="1.21.1"></label>
+          </div>
+          <div class="row">
+            <button class="primary" id="btnSrvStart">Başlat</button>
+            <button class="ghost" id="btnSrvStop">Durdur</button>
+          </div>
+          <label class="switch-row"><span>Sunucu düşerse otomatik devral</span>
+            <span class="switch"><input type="checkbox" id="swAuto"><i></i></span></label>
+          <button class="ghost" id="btnFw">Güvenlik duvarı izni ver (yönetici)</button>
+          <p class="hint">Okul ağı broadcast'i engelliyorsa Oyna sayfasında “IP ile” bağlan. Ana makineli LAN için oyunda Esc → “LAN'a Aç” kullan.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AYARLAR -->
+    <section class="page" id="page-settings">
+      <header class="hero small"><h1>Ayarlar</h1><p>Hesaplar ve bellek.</p></header>
+      <div class="two">
+        <div class="card glass"><h3>Hesaplar</h3>
+          <div class="row"><input id="inpNewAcc" class="grow" placeholder="Kullanıcı adı (3-16)"><button class="primary" id="btnAddAcc">Ekle</button></div>
+          <div id="accList" class="accs"></div>
+          <button class="ghost" disabled title="Sonraki sürümde">Microsoft ile giriş (yakında)</button>
+        </div>
+        <div class="card glass"><h3>Bellek (RAM)</h3>
+          <div class="ram"><input type="range" id="rngRam" min="512" max="8192" step="256"><b id="ramVal">2048 MB</b></div>
+          <h3 style="margin-top:22px">Veri klasörü</h3>
+          <p class="hint mono" id="rootPath">-</p>
+          <button class="ghost" id="btnFolder">Klasörü aç</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="logDrawer" class="drawer glass"><div class="drawer-h"><b>Günlük</b><button class="ghost small" id="logClose">Kapat</button></div><pre id="logBox"></pre></div>
+<div id="toasts"></div>
+<div id="modal" class="modal"><div class="modal-box glass"><h3 id="mTitle"></h3><p id="mText"></p><div class="row end"><button class="ghost" id="mNo">Vazgeç</button><button class="primary" id="mYes">Kabul ediyorum</button></div></div></div>
+<script src="app.js"></script>
+</body>
+</html>
