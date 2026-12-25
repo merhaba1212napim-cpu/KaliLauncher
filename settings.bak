@@ -1,0 +1,21 @@
+{
+  "accounts": [],
+  "account": "",
+  "ram": 2048,
+  "last_version": "",
+  "manual_server": "",
+  "auto_on": false,
+  "auto_ver": "",
+  "eula": false,
+  "pins": [],
+  "accent": "#6c7bff",
+  "calm": false,
+  "soft_gl": false,
+  "room": "",
+  "stats": {
+    "launches": 0,
+    "seconds": 0,
+    "last": {},
+    "per_version": {}
+  }
+}
