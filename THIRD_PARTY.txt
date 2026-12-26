@@ -1,0 +1,5 @@
+Bu pakete dahil edilen / kullanılan üçüncü taraf yazılımlar:
+- Eclipse Temurin JRE (Adoptium) - GPLv2 + Classpath Exception - https://adoptium.net
+- Mesa 3D (llvmpipe yazılım OpenGL), mesa-dist-win derlemesi (Windows x64 paketi) - MIT
+- Python, pywebview, minecraft-launcher-lib, requests, PyInstaller - ilgili açık kaynak lisansları
+Minecraft, Mojang/Microsoft'un markasıdır; oyun dosyaları pakete dahil değildir, Mojang sunucularından indirilir.

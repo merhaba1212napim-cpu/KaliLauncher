@@ -1,0 +1,80 @@
+name: Build (Windows, Linux, macOS - x64/ARM)
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64,   os: windows-latest,   bundle: true }
+          - { name: windows-arm64, os: windows-11-arm }
+          - { name: linux-x64,     os: ubuntu-latest }
+          - { name: linux-arm64,   os: ubuntu-24.04-arm }
+          - { name: macos-arm64,   os: macos-14 }
+    runs-on: ${{ matrix.os }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python build.py build
+
+      - name: Gömülü Java (JRE 8, 17, 21, 25) - sadece Windows x64
+        if: matrix.bundle
+        shell: pwsh
+        run: |
+          $dest = "dist\MCLauncher\minecraft\java"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          foreach ($v in 8,17,21,25) {
+            try {
+              $zip = "jre$v.zip"
+              Invoke-WebRequest "https://api.adoptium.net/v3/binary/latest/$v/ga/windows/x64/jre/hotspot/normal/eclipse" -OutFile $zip
+              Expand-Archive $zip -DestinationPath $dest -Force
+              Remove-Item $zip
+              Write-Host "Java $v gömüldü"
+            } catch { Write-Warning "Java $v indirilemedi: $_" }
+          }
+
+      - name: Gömülü OpenGL (Mesa llvmpipe) - sadece Windows x64
+        if: matrix.bundle
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          gh release download --repo pal1000/mesa-dist-win --pattern "*release-msvc.7z" --output mesa.7z
+          7z x mesa.7z -omesa_tmp -y | Out-Null
+          $gl = Get-ChildItem mesa_tmp -Recurse -Filter opengl32.dll | Where-Object { $_.FullName -match "x64" } | Select-Object -First 1
+          if (-not $gl) { throw "opengl32.dll bulunamadı" }
+          New-Item -ItemType Directory -Force dist\MCLauncher\mesa | Out-Null
+          foreach ($n in "opengl32.dll","libgallium_wgl.dll","libglapi.dll") {
+            $f = Join-Path $gl.DirectoryName $n
+            if (Test-Path $f) { Copy-Item $f dist\MCLauncher\mesa\ }
+          }
+
+      - run: python build.py pack MCLauncher-${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.name }}
+          path: MCLauncher-${{ matrix.name }}.*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pkg-*
+          merge-multiple: true
+          path: out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3-${{ github.run_number }}
+          name: MC Launcher 3.0 (Windows/Linux/macOS - x64/ARM) #${{ github.run_number }}
+          files: out/*

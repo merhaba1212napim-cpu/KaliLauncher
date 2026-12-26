@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC Launcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><b>MC</b> Launcher</div>
+    <nav id="nav">
+      <button data-go="play" class="active"><i>▶</i><span>Oyna</span></button>
+      <button data-go="versions"><i>▦</i><span>Sürümler</span></button>
+      <button data-go="java"><i>☕</i><span>Java</span></button>
+      <button data-go="net"><i>⌁</i><span>Ağ &amp; Sunucu</span></button>
+      <button data-go="security"><i>🛡</i><span>Güvenlik</span></button>
+      <button data-go="doctor"><i>✚</i><span>Doktor</span><b class="nbadge" id="docBadge"></b></button>
+      <button data-go="settings"><i>⚙</i><span>Ayarlar</span></button>
+      
+    </nav>
+    <div class="conn" id="conn" title="Sunucu erişimi (okul engeli tespiti)"></div>
+    <div class="side-foot">
+      <div class="profile" id="profile"><div class="avatar" id="avatar">?</div><div><small>Hesap</small><div id="profName">-</div></div></div>
+      <button class="ghost small" id="logBtn">Günlük</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OYNA -->
+    <section class="page active" id="page-play">
+      <header class="hero">
+        <h1>Hazır mısın<span class="dot">?</span></h1>
+        <p>Güvenli · LAN odaklı · onarması kolay · her şey açık. Hesabını, sürümü ve bağlantıyı seç.</p>
+      </header>
+      <div class="stats3" id="stats3"></div>
+      <div class="gamebar" id="gameBar"><span class="live"></span><b id="gameTxt">Oyun çalışıyor</b><button class="ghost small" id="btnKill">Kapat</button></div>
+      <div class="card glass play-card">
+        <div class="row">
+          <label class="field"><span>Hesap</span>
+            <select id="selAccount"></select>
+          </label>
+          <label class="field grow"><span>Sürüm</span>
+            <input id="inpVersion" list="versionList" placeholder="örn. 1.21.1" autocomplete="off">
+            <datalist id="versionList"></datalist>
+          </label>
+        </div>
+        <div class="chips" id="verChip"></div>
+        <div class="field"><span>Bağlantı</span>
+          <div class="seg" id="seg">
+            
+            <button data-mode="solo" class="on">Tek başıma</button>
+            <button data-mode="net">Ağdaki sunucu</button>
+            <button data-mode="ip">IP ile</button>
+          </div>
+        </div>
+        <div class="slide" id="ipRow"><label class="field"><span>Sunucu IP:port</span><input id="inpIp" placeholder="192.168.1.20:25565"></label></div>
+        <div class="slide" id="netRow"><div class="chip" id="netChip">Ağda sunucu aranıyor…</div></div>
+        <button class="play" id="btnPlay"><span class="play-t">OYNA</span><span class="play-s" id="playSub">Başlatmak için tıkla</span></button>
+        <div class="pbar" id="pbar"><div class="pfill" id="pfill"></div><div class="ptext" id="ptext"></div></div>
+      </div>
+    </section>
+
+    <!-- SÜRÜMLER -->
+    <section class="page" id="page-versions">
+      <header class="hero small"><h1>Sürümler</h1><p>Kurulu olanlar internetsiz açılır. Eksikleri bir kere indirmen yeter.</p></header>
+      <div class="toolbar">
+        <input id="verSearch" placeholder="Ara…">
+        <div class="tabs" id="verTabs"><button data-f="all" class="on">Tümü</button><button data-f="installed">Kurulu</button><button data-f="pinned">★ Sabit</button></div>
+        <button class="ghost" id="btnVerRefresh">Listeyi güncelle</button>
+        <span class="chip" id="verOnline"></span>
+      </div>
+      <div class="list glass" id="verList"></div>
+    </section>
+
+    <!-- JAVA -->
+    <section class="page" id="page-java">
+      <header class="hero small"><h1>Java</h1><p>Sürüme göre doğru Java otomatik seçilir. Elle de indirebilirsin.</p></header>
+      <div class="cards" id="javaCards"></div>
+    </section>
+
+    <!-- AĞ -->
+    <section class="page" id="page-net">
+      <header class="hero small"><h1>Ağ &amp; Sunucu</h1><p>Aynı ağdaki launcher'lar birbirini bulur, en güçlü PC sunucu olur.</p></header>
+      <div class="stats">
+        <div class="stat glass"><small>Bu PC</small><b id="stIp">-</b></div>
+        <div class="stat glass"><small>Uygunluk puanı</small><b id="stScore">-</b></div>
+        <div class="stat glass"><small>Önerilen sunucu</small><b id="stLeader">-</b></div>
+        <div class="stat glass"><small>Sunucu</small><b id="stServer">kapalı</b></div>
+      </div>
+      <div class="two">
+        <div class="card glass"><h3>Ağdaki launcher'lar</h3><div id="peers" class="peers"></div></div>
+        <div class="card glass">
+          <h3>Ortak sunucu (Paper)</h3>
+          <div class="row">
+            <label class="field grow"><span>Sürüm</span><input id="inpSrvVer" placeholder="1.21.1"></label>
+          </div>
+          <div class="row">
+            <button class="primary" id="btnSrvStart">Başlat</button>
+            <button class="ghost" id="btnSrvStop">Durdur</button>
+          </div>
+          <label class="switch-row"><span>Sunucu düşerse otomatik devral</span>
+            <span class="switch"><input type="checkbox" id="swAuto"><i></i></span></label>
+          <button class="ghost" id="btnFw">Güvenlik duvarı izni ver (yönetici)</button>
+          <div class="row"><button class="ghost" id="btnTest">Bağlantı testi</button><span class="hint" id="testMsg" style="margin:0"></span></div>
+          <p class="hint" id="syncInfo"></p>
+          <p class="hint">Okul ağı broadcast'i engelliyorsa Oyna sayfasında “IP ile” bağlan. Ana makineli LAN için oyunda Esc → “LAN'a Aç” kullan.</p>
+        </div>
+      </div>
+      <div class="card glass" style="margin-top:16px"><h3>Açık LAN dünyaları <small class="hint">(oyunda “LAN'a Aç” yapılmış)</small></h3>
+        <div id="lanWorlds" class="peers"></div></div>
+      <div class="card glass" style="margin-top:16px"><h3>Mod paketi eşitleme</h3>
+        <label class="switch-row"><span>Mod paketimi bu ağda paylaş <small class="hint">(oda kodu şart, uygulamayı kapatınca durur)</small></span><span class="switch"><input type="checkbox" id="swShare"><i></i></span></label>
+        <p class="hint">Aynı modlarla oynamak için: “Ağdaki launcher'lar” listesinde diğer PC'nin satırındaki <b>Mod paketini al</b> düğmesine bas. Ne ekleneceğini önce sana gösteririz, onay vermeden hiçbir şey indirilmez. Her mod SHA-512 ile doğrulanır; fazla modlar silinmez, <b>mods-yedek</b> klasörüne taşınır.</p></div>
+      <div class="card glass" style="margin-top:16px"><h3>Sunucu konsolu</h3>
+        <pre id="srvLog" class="console">Sunucu kapalı.</pre>
+        <div class="row" style="margin-top:10px"><input id="inpCmd" class="grow" placeholder="komut (örn: say merhaba, list, op isim)"><button class="ghost" id="btnCmd">Gönder</button></div>
+      </div>
+    </section>
+
+
+    <!-- GÜVENLİK -->
+    <section class="page" id="page-security">
+      <header class="hero small"><h1>Güvenlik &amp; Şeffaflık</h1><p>Launcher'ın yaptığı her şey burada açık. Telemetri yok, hiçbir veri gönderilmez.</p></header>
+      <div class="stats">
+        <div class="stat glass"><small>Oda kodu</small><b id="secRoom">-</b></div>
+        <div class="stat glass"><small>Reddedilen paket</small><b id="secRej">0</b></div>
+        <div class="stat glass"><small>Açık port</small><b id="secPorts">-</b></div>
+        <div class="stat glass"><small>Hesap verisi</small><b>saklanmaz</b></div>
+      </div>
+      <div class="two">
+        <div class="card glass"><h3>Oda kodu (LAN güvenliği)</h3>
+          <div class="row"><input id="inpRoom" class="grow" placeholder="örn. sinif-9A (boş = kapalı)"><button class="primary" id="btnRoom">Kaydet</button></div>
+          <p class="hint">Aynı koda sahip launcher'lar birbirini görür. Paketler imzalanır; sahte sunucu duyurusu ve yabancı odalar reddedilir. Dünya eşitleme için kod şarttır.</p></div>
+        <div class="card glass"><h3>Açık portlar</h3><div id="secPortList" class="peers"></div></div>
+      </div>
+      <div class="card glass" style="margin-top:16px"><h3>Canlı ağ günlüğü <small class="hint">(launcher'ın yaptığı tüm internet istekleri)</small></h3>
+        <div class="tbl" id="netlog"></div></div>
+      <div class="card glass" style="margin-top:16px"><h3>Mod denetimi</h3>
+        <div class="row"><button class="primary" id="btnAudit">Denetle (Modrinth ile)</button><button class="ghost" id="btnAuditLocal">Sadece yerel bilgi</button><button class="ghost" data-open="mods">mods klasörü</button></div>
+        <div class="tbl" id="modList" style="margin-top:12px"></div>
+        <p class="hint">Her modun SHA-512'si Modrinth'in kayıtlarıyla karşılaştırılır. “Bilinmiyor” = kayıtlı değil, kaynağından emin değilsen kullanma.</p></div>
+      <div class="card glass" style="margin-top:16px"><h3>Son başlatma komutu</h3><pre class="console" id="secCmd" style="height:auto;max-height:120px">Henüz oyun başlatılmadı.</pre>
+        <p class="hint mono" id="secFolders"></p></div>
+    </section>
+
+    <!-- DOKTOR -->
+    <section class="page" id="page-doctor">
+      <header class="hero small"><h1>Doktor</h1><p>Bozulan bir şey mi var? Tara, tek tıkla onar. Hiçbir dosyan silinmez, dünyalara dokunulmaz.</p></header>
+      <div class="toolbar"><button class="primary" id="btnScan">Taramayı başlat</button><button class="ghost" id="btnFixAll">Hepsini onar</button><span class="chip" id="docSum"></span></div>
+      <div class="checks" id="docList"><div class="empty">Taramayı başlat.</div></div>
+      <div class="card glass" id="crashCard" style="margin-top:16px;display:none"><h3>Son çökmenin son satırları</h3><pre class="console" id="crashTail"></pre></div>
+    </section>
+
+    <!-- AYARLAR -->
+    <section class="page" id="page-settings">
+      <header class="hero small"><h1>Ayarlar</h1><p>Hesaplar ve bellek.</p></header>
+      <div class="two">
+        <div class="card glass"><h3>Hesaplar</h3>
+          <div class="row"><input id="inpNewAcc" class="grow" placeholder="Kullanıcı adı (3-16)"><button class="primary" id="btnAddAcc">Ekle</button></div>
+          <div id="accList" class="accs"></div>
+          <button class="ghost" disabled title="Sonraki sürümde">Microsoft ile giriş (yakında)</button>
+        </div>
+        <div class="card glass"><h3>Bellek (RAM)</h3>
+          <div class="ram"><input type="range" id="rngRam" min="512" max="8192" step="256"><b id="ramVal">2048 MB</b></div>
+          <p class="hint" id="ramHint"></p>
+          <h3 style="margin-top:22px">Veri klasörü</h3>
+          <p class="hint mono" id="rootPath">-</p>
+          <p class="hint" id="platInfo"></p>
+          <div class="btns" id="folders">
+            <button class="ghost small" data-open="root">Ana klasör</button><button class="ghost small" data-open="mods">mods</button>
+            <button class="ghost small" data-open="saves">Dünyalar</button><button class="ghost small" data-open="screenshots">Ekran görüntüleri</button>
+            <button class="ghost small" data-open="resourcepacks">Doku paketleri</button><button class="ghost small" data-open="logs">Günlükler</button>
+          </div>
+        </div>
+      </div>
+      <div class="two" style="margin-top:16px">
+        <div class="card glass"><h3>Grafik</h3>
+          <label class="switch-row"><span>Yazılım OpenGL (ekran kartı sorunluysa)</span><span class="switch"><input type="checkbox" id="swSoft"><i></i></span></label>
+          <p class="hint" id="softHint" style="margin-top:-6px"></p>
+        </div>
+        <div class="card glass"><h3>Bakım</h3>
+          <p class="hint" id="diskInfo" style="margin:0 0 12px">Hesaplanıyor…</p>
+          <div class="btns"><button class="primary small" id="btnBackup">Dünyaları yedekle</button>
+          <button class="ghost small" data-open="backups">Yedekleri aç</button>
+          <button class="ghost small" id="btnClean">Geçici dosyaları temizle</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="logDrawer" class="drawer glass"><div class="drawer-h"><b>Günlük</b><button class="ghost small" id="logClose">Kapat</button></div><pre id="logBox"></pre></div>
+<div id="toasts"></div>
+<div id="modal" class="modal"><div class="modal-box glass"><h3 id="mTitle"></h3><p id="mText"></p><div class="row end"><button class="ghost" id="mNo">Vazgeç</button><button class="primary" id="mYes">Kabul ediyorum</button></div></div></div>
+<script src="app.js"></script>
+</body>
+</html>
